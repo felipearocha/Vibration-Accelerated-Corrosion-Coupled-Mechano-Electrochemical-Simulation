@@ -1,6 +1,6 @@
 """
 INTEGRITY CODE SERIES - Bonus
-Validation and Verification Module
+Verification Module
 
 Performs:
 1. Residual analysis (ML vs physics simulation)
@@ -16,7 +16,7 @@ External experimental validation against coupon tests or
 published fretting corrosion data (e.g., from Waterhouse 1981 or Zhou 1996)
 is required before production deployment.
 
-EXPLICIT STATEMENT: This module validates internal consistency only.
+EXPLICIT STATEMENT: This module verifies internal consistency only.
 It does NOT validate against physical experiment.
 """
 
@@ -180,9 +180,9 @@ def check_resonance_amplification(df_path: str = "assets/parametric_sweep.csv") 
 
 
 def run_all_validations(df_path: str = "assets/parametric_sweep.csv") -> dict:
-    """Run all validation checks and return summary."""
+    """Run all verification checks and return summary."""
     print("\n" + "="*60)
-    print("INTEGRITY CODE SERIES - Bonus: VALIDATION SUITE")
+    print("INTEGRITY CODE SERIES - Bonus: VERIFICATION SUITE")
     print("="*60)
 
     results = {}
@@ -197,7 +197,7 @@ def run_all_validations(df_path: str = "assets/parametric_sweep.csv") -> dict:
 
     print(f"\n[VAL] {passed}/{total_bool} binary checks PASSED")
     print("\nEXPLICIT LIMITATION:")
-    print("  This validation is INTERNAL CONSISTENCY only.")
+    print("  These checks are verification (internal consistency), not validation.")
     print("  Physical experiment required before production deployment.")
     print("  beta_stress parameter is uncertain and requires calibration.")
     print("  Fretting synergy term is NOT modeled.")
