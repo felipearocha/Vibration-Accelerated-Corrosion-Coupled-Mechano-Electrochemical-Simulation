@@ -108,6 +108,13 @@ def test_fretting_wear_is_positive():
     assert fretting_wear_rate(vp, mp, n_cycles=1000) > 0
 
 
+def test_fretting_depth_uses_four_amplitudes_per_cycle():
+    # 1e-14 m2/N * 200 N * (4 * 50e-6 m * 1000 cycles) / 1e-4 m2 = 4e-9 m
+    assert fretting_wear_rate(vp, mp, n_cycles=1000) == pytest.approx(4e-9)
+    path = os.path.join(os.path.dirname(__file__), "..", "assets", "parametric_sweep.csv")
+    assert pd.read_csv(path)["fretting_nm_per_1000cycles"].to_numpy() == pytest.approx(4.0)
+
+
 # ============================================================
 # SECURITY MODULE TESTS
 # ============================================================
@@ -168,6 +175,29 @@ def test_tampered_audit_log_detected():
     assert not valid_chain
 
 
+def test_gradient_and_zscore_layers_run():
+    c = SensorIntegrityChecker()
+    for i in range(30):
+        c.validate("S9", {"pH": 5.0 + 0.01 * (i % 2)})   # mean 5.005, std 0.005
+    r = c.validate("S9", {"pH": 12.0})["pH"]             # 7 units in 1 s, limit 2
+    assert not r["valid"]
+    assert r["gradient_check"].startswith("GRADIENT_VIOLATION")
+    assert r["statistical_check"].startswith("STATISTICAL_ANOMALY")
+    assert "z=1399.00" in r["statistical_check"]         # (12 - 5.005) / 0.005
+
+
+def test_audit_log_detects_removed_entry_and_spans_sessions():
+    with tempfile.TemporaryDirectory() as folder:
+        log = _audit_log(folder)
+        AuditLog(log_path=log.log_path).write("TEST_EVENT", {"key": "value3"})
+        assert log.verify_chain() == (True, -1)
+        with open(log.log_path) as f:
+            lines = f.readlines()
+        with open(log.log_path, "w") as f:
+            f.writelines([lines[0], lines[2]])
+        assert log.verify_chain() == (False, 1)
+
+
 # ============================================================
 # PARAMETRIC CONSISTENCY TESTS
 # ============================================================
@@ -217,6 +247,16 @@ def test_sensitivity_chart_is_driven_by_the_dataset(capsys, monkeypatch):
         assert viz_suite.plot_sensitivity(path) is not None
     out = capsys.readouterr().out
     assert "pH: r = -1.0000" in out
+
+
+def test_hero_title_reports_the_overpotential_used(monkeypatch):
+    # eta = 0.175 - 0.0592 * (4.6667 - 4.5) = 0.165 V; 0.175 V is eta0 (at pH 4.5)
+    titles = []
+    monkeypatch.setattr(viz_suite.plt, "savefig",
+                        lambda *a, **k: titles.append(viz_suite.plt.gcf().axes[0].get_title()))
+    viz_suite.plot_hero_3d_surface(
+        os.path.join(os.path.dirname(__file__), "..", "assets", "parametric_sweep.csv"))
+    assert "η₀ = 0.175 V (η = 0.165 V)" in titles[0]
 
 
 def test_sweep_vaf_is_bounded_inside_the_domain():

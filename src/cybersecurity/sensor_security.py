@@ -75,8 +75,9 @@ class SensorIntegrityChecker:
 
     Three-layer check:
     1. Physical bounds check (hard limits from governing physics)
-    2. Rate-of-change anomaly (statistical: z-score on rolling window)
-    3. Cross-sensor consistency (stress + corrosion current must be correlated)
+    2. Statistical anomaly (z-score on rolling window)
+    3. Rate-of-change limit (pH and temperature)
+    Cross-sensor consistency is not implemented.
     """
 
     def __init__(self, window_size: int = 100):
@@ -100,7 +101,7 @@ class SensorIntegrityChecker:
                        dt_seconds: float = 1.0) -> Tuple[bool, str]:
         """Check rate of change against physical limits."""
         key = f"{sensor_id}.{channel}"
-        if key not in PHYSICAL_BOUNDS:
+        if channel not in PHYSICAL_BOUNDS:
             return True, "not_checked"
         if key not in self._history:
             self._history[key] = []
@@ -145,8 +146,9 @@ class SensorIntegrityChecker:
         results = {}
         for channel, value in readings.items():
             ok_b, reason_b = self.check_bounds(sensor_id, value, channel)
-            ok_g, reason_g = self.check_gradient(sensor_id, value, channel)
+            # before check_gradient, which adds the value to the history
             ok_s, reason_s = self.check_statistical_anomaly(sensor_id, value, channel)
+            ok_g, reason_g = self.check_gradient(sensor_id, value, channel)
             results[channel] = {
                 "valid": ok_b and ok_g and ok_s,
                 "bounds_check": reason_b,
@@ -242,6 +244,10 @@ class AuditLog:
         self.log_path = log_path
         self._prev_hash = "GENESIS"
         os.makedirs(os.path.dirname(log_path), exist_ok=True)
+        if os.path.exists(log_path):  # continue the chain of an existing log
+            with open(log_path) as f:
+                for line in f:
+                    self._prev_hash = json.loads(line)["self_hash"]
 
     def write(self, event_type: str, data: dict):
         entry = {
@@ -259,7 +265,11 @@ class AuditLog:
             f.write(json.dumps(entry) + "\n")
 
     def verify_chain(self) -> Tuple[bool, int]:
-        """Verify the hash chain is unbroken. Returns (valid, first_broken_line)."""
+        """
+        Verify the hash chain is unbroken. Returns (valid, first_broken_line).
+        Entries removed from the end are not detected: that needs the last hash
+        to be stored outside the log.
+        """
         if not os.path.exists(self.log_path):
             return True, -1
         entries = []
@@ -267,12 +277,15 @@ class AuditLog:
             for line in f:
                 entries.append(json.loads(line.strip()))
 
+        prev_hash = "GENESIS"
         for i, entry in enumerate(entries):
+            if entry["prev_hash"] != prev_hash:
+                return False, i
             stored_hash = entry.pop("self_hash")
             recomputed = hashlib.sha256(json.dumps(entry, sort_keys=True).encode()).hexdigest()
             if recomputed != stored_hash:
                 return False, i
-            entry["self_hash"] = stored_hash
+            prev_hash = stored_hash
         return True, -1
 
 

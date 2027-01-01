@@ -27,7 +27,8 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(__file__)))
 from simulation.vibrocorrosion_engine import (
     MaterialParams, EnvironmentParams, VibrationParams,
     sdof_damped_response, compute_dynamic_stress,
-    butler_volmer_stress_modified, faraday_mass_loss_rate, SIGMA_RMS_DOMAIN_MAX
+    butler_volmer_stress_modified, faraday_mass_loss_rate, fretting_wear_rate,
+    SIGMA_RMS_DOMAIN_MAX
 )
 
 # Sweep grid definition
@@ -89,8 +90,6 @@ def run_parametric_sweep(output_path: str = "assets/parametric_sweep.csv") -> pd
     mp = MaterialParams()
     mass = 50.0
     contact_area = 1e-4  # m²
-    normal_force = 200.0
-    slip_amplitude = 50e-6
 
     records = []
 
@@ -137,8 +136,7 @@ def run_parametric_sweep(output_path: str = "assets/parametric_sweep.csv") -> pd
         VAF = CR_rms / CR_static if CR_static > 0 else np.nan
 
         # Fretting wear rate (nm per 1000 cycles)
-        V_wear_per_cycle = mp.K_wear * normal_force * slip_amplitude  # m³/cycle
-        thickness_per_1000_cycles_nm = (V_wear_per_cycle * 1000 / contact_area) * 1e9
+        thickness_per_1000_cycles_nm = fretting_wear_rate(VibrationParams(), mp, 1000) * 1e9
 
         # Resonance proximity flag
         r = freq_hz / fn_hz
