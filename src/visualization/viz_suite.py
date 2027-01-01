@@ -65,7 +65,7 @@ def set_brand_style():
 def plot_hero_3d_surface(df_path: str = "assets/parametric_sweep.csv"):
     """
     3D surface: CR_rms_mmyr vs (freq_hz, force_N)
-    Slice at: damping=0.03, pH=4.67, overpot=0.175, stiffness=5e6
+    Slice at: damping=0.03, pH=4.67, eta0=0.175 (at pH 4.5), stiffness=5e6
     """
     print("[VIZ] Generating hero 3D surface...")
     set_brand_style()
@@ -121,7 +121,7 @@ def plot_hero_3d_surface(df_path: str = "assets/parametric_sweep.csv"):
     ax.set_zlabel("CR (mm/yr)", labelpad=12, fontsize=10)
     ax.set_title(
         "VIBRATION-ACCELERATED CORROSION RATE SURFACE\n"
-        f"X65 Steel | CO₂ Brine | pH 4.67 | η = 0.175 V | k=5MN/m | gaps = outside model domain",
+        f"X65 Steel | CO₂ Brine | pH 4.67 | η₀ = 0.175 V (η = 0.165 V) | k=5MN/m | gaps = outside model domain",
         fontsize=12, fontweight="bold", pad=20
     )
 

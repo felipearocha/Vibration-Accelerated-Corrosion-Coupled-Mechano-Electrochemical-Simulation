@@ -249,6 +249,16 @@ def test_sensitivity_chart_is_driven_by_the_dataset(capsys, monkeypatch):
     assert "pH: r = -1.0000" in out
 
 
+def test_hero_title_reports_the_overpotential_used(monkeypatch):
+    # eta = 0.175 - 0.0592 * (4.6667 - 4.5) = 0.165 V; 0.175 V is eta0 (at pH 4.5)
+    titles = []
+    monkeypatch.setattr(viz_suite.plt, "savefig",
+                        lambda *a, **k: titles.append(viz_suite.plt.gcf().axes[0].get_title()))
+    viz_suite.plot_hero_3d_surface(
+        os.path.join(os.path.dirname(__file__), "..", "assets", "parametric_sweep.csv"))
+    assert "η₀ = 0.175 V (η = 0.165 V)" in titles[0]
+
+
 def test_sweep_vaf_is_bounded_inside_the_domain():
     path = os.path.join(os.path.dirname(__file__), "..", "assets", "parametric_sweep.csv")
     df = pd.read_csv(path)
