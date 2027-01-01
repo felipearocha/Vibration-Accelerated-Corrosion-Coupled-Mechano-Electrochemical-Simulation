@@ -199,7 +199,7 @@ Two constants have been compared with literature. This checks their magnitude on
 | RMS stress | Factor in this model | $\exp(\sigma V_m/RT)$ | $\exp(\sigma V_m/3RT)$ |
 |---|---|---|---|
 | 50 MPa | 2.74 | 1.15 | 1.05 |
-| 100 MPa (domain limit) | 7.51 | 1.33 | 1.10 |
+| 100 MPa (domain limit) | 7.52 | 1.33 | 1.10 |
 
 The vibration amplification reported above therefore depends on an assumed coefficient that is well above this estimate. The value has not been changed.
 
