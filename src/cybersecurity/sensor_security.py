@@ -75,8 +75,9 @@ class SensorIntegrityChecker:
 
     Three-layer check:
     1. Physical bounds check (hard limits from governing physics)
-    2. Rate-of-change anomaly (statistical: z-score on rolling window)
-    3. Cross-sensor consistency (stress + corrosion current must be correlated)
+    2. Statistical anomaly (z-score on rolling window)
+    3. Rate-of-change limit (pH and temperature)
+    Cross-sensor consistency is not implemented.
     """
 
     def __init__(self, window_size: int = 100):
@@ -100,7 +101,7 @@ class SensorIntegrityChecker:
                        dt_seconds: float = 1.0) -> Tuple[bool, str]:
         """Check rate of change against physical limits."""
         key = f"{sensor_id}.{channel}"
-        if key not in PHYSICAL_BOUNDS:
+        if channel not in PHYSICAL_BOUNDS:
             return True, "not_checked"
         if key not in self._history:
             self._history[key] = []
@@ -145,8 +146,9 @@ class SensorIntegrityChecker:
         results = {}
         for channel, value in readings.items():
             ok_b, reason_b = self.check_bounds(sensor_id, value, channel)
-            ok_g, reason_g = self.check_gradient(sensor_id, value, channel)
+            # before check_gradient, which adds the value to the history
             ok_s, reason_s = self.check_statistical_anomaly(sensor_id, value, channel)
+            ok_g, reason_g = self.check_gradient(sensor_id, value, channel)
             results[channel] = {
                 "valid": ok_b and ok_g and ok_s,
                 "bounds_check": reason_b,

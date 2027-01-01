@@ -175,6 +175,17 @@ def test_tampered_audit_log_detected():
     assert not valid_chain
 
 
+def test_gradient_and_zscore_layers_run():
+    c = SensorIntegrityChecker()
+    for i in range(30):
+        c.validate("S9", {"pH": 5.0 + 0.01 * (i % 2)})   # mean 5.005, std 0.005
+    r = c.validate("S9", {"pH": 12.0})["pH"]             # 7 units in 1 s, limit 2
+    assert not r["valid"]
+    assert r["gradient_check"].startswith("GRADIENT_VIOLATION")
+    assert r["statistical_check"].startswith("STATISTICAL_ANOMALY")
+    assert "z=1399.00" in r["statistical_check"]         # (12 - 5.005) / 0.005
+
+
 # ============================================================
 # PARAMETRIC CONSISTENCY TESTS
 # ============================================================
