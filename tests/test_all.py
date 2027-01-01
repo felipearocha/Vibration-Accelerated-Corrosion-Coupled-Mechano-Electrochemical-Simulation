@@ -186,6 +186,18 @@ def test_gradient_and_zscore_layers_run():
     assert "z=1399.00" in r["statistical_check"]         # (12 - 5.005) / 0.005
 
 
+def test_audit_log_detects_removed_entry_and_spans_sessions():
+    with tempfile.TemporaryDirectory() as folder:
+        log = _audit_log(folder)
+        AuditLog(log_path=log.log_path).write("TEST_EVENT", {"key": "value3"})
+        assert log.verify_chain() == (True, -1)
+        with open(log.log_path) as f:
+            lines = f.readlines()
+        with open(log.log_path, "w") as f:
+            f.writelines([lines[0], lines[2]])
+        assert log.verify_chain() == (False, 1)
+
+
 # ============================================================
 # PARAMETRIC CONSISTENCY TESTS
 # ============================================================
