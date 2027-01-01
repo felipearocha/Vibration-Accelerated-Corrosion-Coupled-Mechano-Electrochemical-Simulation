@@ -111,7 +111,7 @@ pip install -r requirements.txt
 python run_all.py                 # same as python run_pipeline.py
 
 # 3. OR run steps individually:
-python -m pytest tests/ -q        # 31 tests
+python -m pytest tests/ -q        # 35 tests
 python src/simulation/vibrocorrosion_engine.py
 python src/simulation/parametric_sweep.py
 python src/ml/gbr_surrogate.py
@@ -187,7 +187,7 @@ Full pipeline: about 40-70 s measured on a laptop (Windows 11, Python 3.13). Har
 3. Fretting-corrosion synergy term is NOT modeled, so total material loss may be underestimated.
 4. Fretting uses a fixed slip amplitude, so it follows frequency but not vibration amplitude. `K_wear` is an approximate value without a cited source.
 5. No external experimental dataset was used for validation. Internal consistency only.
-6. Only the anodic branch is modeled: overpotential is an input, with no mixed-potential solution, cathodic kinetics or protective film.
+6. Only the anodic branch is modeled: overpotential is an input, with no mixed-potential solution, cathodic kinetics or protective film. In 7,500 of the 50,000 sweep rows (7,410 inside the model domain) the pH shift makes $\eta$ negative, down to -0.098 V; there the anodic Tafel branch alone does not give a net corrosion rate, so read those rows as outside what the equation supports.
 7. pH acts only through a Nernst shift of the overpotential, taken at the full 59.2 mV per pH unit, which is an upper bound on how far the corrosion potential moves.
 8. Stress model assumes spring-force / contact-area approximation. FEA required for real geometry.
 9. The GBR surrogate is a demonstration, not deployment-ready. Its MAPE of 57.8% reflects large relative errors at low corrosion rates, and `predict()` does not check that inputs are inside the training domain.

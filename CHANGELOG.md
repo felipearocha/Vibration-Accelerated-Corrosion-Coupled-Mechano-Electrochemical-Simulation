@@ -8,6 +8,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Fixed
+- fretting: one cycle slides four slip amplitudes, not one; depth is 4 nm per 1000 cycles (was 1 nm), 1.89 mm/yr at 15 Hz (was 0.47); `parametric_sweep.csv` regenerated
+- security: the gradient and z-score sensor checks now run (every reading returned not_checked)
+- security: the audit log check now follows the hash links, so a removed entry is detected, and a new session continues the chain
+- figures: the hero title gives the overpotential actually used (0.165 V)
 - claims: removed the unsourced ROI block, the 1000x speedup and the 20-50% fretting figure
 - domain: results are limited to RMS stress up to 100 MPa ([ASSUMED]); surrogate, sensitivity and maps use in-domain points only
 - figures: `secondary_sensitivity.png` plots correlations computed from the sweep (it plotted hard-coded values)
@@ -16,7 +20,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - engine: one-year depth is the mean rate times one year (was multiplied by 8766 hours)
 - engine: overpotential is now a signed anodic overpotential (was |eta| of a cathodic value), so corrosion rate rises as pH falls
 - engine: anodic Tafel term is now 10^(eta/ba); the slope was inverted (10.8 /V, now 19.2 /V)
-- tests: suite is now collected by pytest (31 tests); it crashed pytest before and CI masked it with `|| true`
+- tests: suite is now collected by pytest (35 tests); it crashed pytest before and CI masked it with `|| true`
 - run_pipeline: no longer aborts on the missing LinkedIn file or on a non-UTF-8 console
 - models: gbr_model.pkl and scaler.pkl retrained with current scikit-learn; the old files no longer loaded
 
@@ -45,10 +49,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 [0.1.1]: https://github.com/felipearocha/Vibration-Accelerated-Corrosion-Coupled-Mechano-Electrochemical-Simulation/releases/tag/v0.1.1
 ## [0.1.0] - 2026-03-11
-
-### Results
-- Default case CR 0.222 mm/yr (was 0.063); surrogate R2 0.972, MAPE 57.8% (was 0.734, 1189%); validation 4/4 (was 3/3)
-- All figures regenerated; figure label changed from Week 4 to Bonus
 
 ### Added
 - Add files via upload
