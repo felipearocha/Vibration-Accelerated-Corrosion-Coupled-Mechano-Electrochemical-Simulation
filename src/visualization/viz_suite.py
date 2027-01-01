@@ -287,7 +287,7 @@ def plot_residuals(model_dir: str = "assets/models"):
     ax2.legend(fontsize=9)
     ax2.grid(True, alpha=0.3)
 
-    fig.text(0.02, 0.01, "INTEGRITY CODE SERIES | Bonus | ML Surrogate Validation",
+    fig.text(0.02, 0.01, "INTEGRITY CODE SERIES | Bonus | ML Surrogate Verification",
              fontsize=8, color=ACCENT2, alpha=0.7)
 
     plt.tight_layout()

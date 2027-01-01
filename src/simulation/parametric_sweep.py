@@ -3,7 +3,7 @@ INTEGRITY CODE SERIES - Bonus
 Parametric Sweep Engine
 
 Generates 50,000 physics-consistent data points across the
-vibration-corrosion design space for model training and validation.
+vibration-corrosion design space for model training and testing.
 
 Parameters swept:
     - Excitation frequency (Hz): 5 to 50

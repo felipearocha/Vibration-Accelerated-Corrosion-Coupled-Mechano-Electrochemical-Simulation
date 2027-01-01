@@ -56,13 +56,13 @@ class MaterialParams:
     # Physical basis: stress increases Gibbs free energy at metal surface, lowering activation barrier
     # i0_eff = i0_ref * exp(beta_stress * sigma / (R*T))
     # At sigma=50 MPa, beta_stress=5e-5 m³/mol: argument = 5e-5*5e7/2478 ~ 1.0
-    # EXPLICIT: this value is an unsourced assumption, NOT calibrated against experiment
+    # [ASSUMED] this value is an unsourced assumption, NOT calibrated against experiment
     beta_stress: float  = 5e-5        # m³/mol (molar activation volume) -- REQUIRES CALIBRATION
     # Anodic/cathodic Tafel slopes
     ba: float = 0.12                   # V/decade  anodic
     bc: float = 0.12                   # V/decade  cathodic
     # Fretting wear coefficient (Archard)
-    K_wear: float = 1e-14              # m²/N  (steel on steel, lubricated, approximate)
+    K_wear: float = 1e-14              # m²/N  [ASSUMED] (steel on steel, lubricated, approximate)
 
 
 @dataclass

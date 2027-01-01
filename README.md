@@ -89,7 +89,7 @@ V_\mathrm{wear} = K_\mathrm{wear}\,W\,(4\delta)\,N, \qquad h = \frac{V_\mathrm{w
 
 Symbols: $K_\mathrm{wear}$ wear coefficient [m²/N]; $W$ normal force [N]; $\delta$ slip amplitude, half of the peak-to-peak stroke [m], so one cycle slides $4\delta$ (Liskiewicz and Fouvry 2005, *Tribology International* 38, eq. 2); $N$ cycles; $h$ thickness loss [m].
 
-With the values in the code ($K_\mathrm{wear}=10^{-14}$ m²/N, $W=200$ N, $\delta=50$ µm, $A_c=10^{-4}$ m²) this is 4 nm per 1000 cycles, or 1.89 mm/yr at 15 Hz. That is larger than the electrochemical rate of the default case (0.222 mm/yr), so $\mathrm{CR}_\mathrm{total}$ is controlled by the uncited $K_\mathrm{wear}$.
+With the values in the code ($K_\mathrm{wear}=10^{-14}$ m²/N, $W=200$ N, $\delta=50$ µm, $A_c=10^{-4}$ m²) this is 4 nm per 1000 cycles, or 1.89 mm/yr at 15 Hz. That is larger than the electrochemical rate of the default case (0.222 mm/yr), so $\mathrm{CR}_\mathrm{total}$ is controlled by the `[ASSUMED]` $K_\mathrm{wear}$.
 
 ### 6. Sweep Outputs
 
@@ -107,7 +107,7 @@ Symbols: $\mathrm{VAF}$ vibration amplification factor; $f$ excitation frequency
 # 1. Install dependencies
 pip install -r requirements.txt
 
-# 2. Run full pipeline (tests -> simulation -> sweep -> ML -> validation -> visuals)
+# 2. Run full pipeline (tests -> simulation -> sweep -> ML -> verification -> visuals)
 python run_all.py                 # same as python run_pipeline.py
 
 # 3. OR run steps individually:
@@ -175,17 +175,40 @@ Full pipeline: about 40-70 s measured on a laptop (Windows 11, Python 3.13). Har
 | `assets/hero_3d_cr_surface.png` | Primary hero visualization |
 | `assets/secondary_*.png` | Secondary analysis charts |
 | `assets/vibrocorrosion_sweep.gif` | Animated resonance sweep |
-| `assets/validation_report.json` | Validation check results |
+| `assets/validation_report.json` | Verification check results |
 | `assets/audit_log.jsonl` | Hash-chained audit log (written only by `sensor_security.py`, not tracked) |
 
 ---
 
+## Validation status
+
+**Not validated against measurements.** The checks in `src/validation/validation_suite.py` and the tests are verification: they re-evaluate the model's own equations, units and analytical limits. The surrogate's held-out metrics compare it with the physics model that generated its data. No output of the model has been compared with a measurement.
+
+Validation would need:
+
+- fretting-corrosion tests on X65 in CO2-saturated brine (material loss against normal load, slip amplitude, frequency and time), for `K_wear` and the synergy term;
+- electrochemical tests on X65 under controlled stress in the same brine (anodic current against stress), for `beta_stress`;
+- measured vibration response and contact stress at a pipe support, for the SDOF and stress idealisation.
+
+Two constants have been compared with literature. This checks their magnitude only.
+
+**`K_wear` = 1e-14 m²/N `[ASSUMED]`** (1e-5 mm³/(N·m)). The code gives no source. Warmuth, Sun and Shipway (2016), *Royal Society Open Science* 3:150637 ([doi:10.1098/rsos.150637](https://doi.org/10.1098/rsos.150637), CC BY), report steel-on-steel fretting wear rates, defined as wear volume over $4\delta PN$ as in this model, of 0.04e-5 to 1.45e-5 mm³/(N·m) in the values quoted in their text. The repository value is inside that range, toward its upper end. Their conditions differ from this case: high-strength steel BS S132 (465-480 HV), turbine oil, 20 Hz, 100,000 cycles, 22-230 °C. No value for X65 in brine is given here.
+
+**`beta_stress` = 5e-5 m³/mol `[ASSUMED]`.** In the mechanochemical relation of Gutman (1994, *Mechanochemistry of Solid Surfaces*, World Scientific) the elastic-stress factor on anodic dissolution is $\exp(\sigma_h V_m/RT)$, where $\sigma_h$ is the hydrostatic stress and $V_m$ the molar volume, 7.09e-6 m³/mol for iron. At 298.15 K, $V_m/RT$ = 2.86e-9 Pa⁻¹ and $\beta/RT$ = 2.02e-8 Pa⁻¹, so the repository coefficient is **7.05 times** $V_m$. The model also applies it to $k\lvert x\rvert/A_c$ directly, not to a hydrostatic stress (for uniaxial stress $\sigma_h = \sigma/3$).
+
+| RMS stress | Factor in this model | $\exp(\sigma V_m/RT)$ | $\exp(\sigma V_m/3RT)$ |
+|---|---|---|---|
+| 50 MPa | 2.74 | 1.15 | 1.05 |
+| 100 MPa (domain limit) | 7.51 | 1.33 | 1.10 |
+
+The vibration amplification reported above therefore depends on an assumed coefficient that is well above this estimate. The value has not been changed.
+
 ## EXPLICIT LIMITATIONS
 
-1. `beta_stress` (stress coefficient) is an unsourced, phenomenological assumption. Calibration against coupon tests required before production use.
+1. `beta_stress` (stress coefficient) is an unsourced, phenomenological assumption, 7.05 times the molar volume of iron (see [Validation status](#validation-status)). Calibration against coupon tests required before production use.
 2. Model domain: results apply up to an RMS surface stress of 100 MPa. This limit is `[ASSUMED]`: it keeps the uncalibrated exponential stress term below about 7.5x. The 600 sweep rows above it are flagged `in_domain = 0` and excluded from the surrogate, the sensitivity chart and the maps.
 3. Fretting-corrosion synergy term is NOT modeled, so total material loss may be underestimated.
-4. Fretting uses a fixed slip amplitude, so it follows frequency but not vibration amplitude. `K_wear` is an approximate value without a cited source.
+4. Fretting uses a fixed slip amplitude, so it follows frequency but not vibration amplitude. `K_wear` is `[ASSUMED]`, without a source for X65 in brine (see [Validation status](#validation-status)).
 5. No external experimental dataset was used for validation. Internal consistency only.
 6. Only the anodic branch is modeled: overpotential is an input, with no mixed-potential solution, cathodic kinetics or protective film. In 7,500 of the 50,000 sweep rows (7,410 inside the model domain) the pH shift makes $\eta$ negative, down to -0.098 V; there the anodic Tafel branch alone does not give a net corrosion rate, so read those rows as outside what the equation supports.
 7. pH acts only through a Nernst shift of the overpotential, taken at the full 59.2 mV per pH unit, which is an upper bound on how far the corrosion potential moves.

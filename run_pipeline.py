@@ -7,7 +7,7 @@ Execution order:
     2. Run physics simulation (1-hour vibration, 100s at full resolution)
     3. Run parametric sweep (generates 50,000 physics-consistent data points)
     4. Train ML surrogate (GBR on parametric sweep output)
-    5. Run validation suite
+    5. Run verification suite
     6. Generate all visuals
     7. Print cybersecurity threat model
 
@@ -82,7 +82,7 @@ def run_ml(df):
 
 
 def run_validation():
-    section("STEP 5: VALIDATION SUITE")
+    section("STEP 5: VERIFICATION SUITE")
     from validation.validation_suite import run_all_validations
     return run_all_validations(df_path="assets/parametric_sweep.csv")
 
