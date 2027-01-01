@@ -108,6 +108,13 @@ def test_fretting_wear_is_positive():
     assert fretting_wear_rate(vp, mp, n_cycles=1000) > 0
 
 
+def test_fretting_depth_uses_four_amplitudes_per_cycle():
+    # 1e-14 m2/N * 200 N * (4 * 50e-6 m * 1000 cycles) / 1e-4 m2 = 4e-9 m
+    assert fretting_wear_rate(vp, mp, n_cycles=1000) == pytest.approx(4e-9)
+    path = os.path.join(os.path.dirname(__file__), "..", "assets", "parametric_sweep.csv")
+    assert pd.read_csv(path)["fretting_nm_per_1000cycles"].to_numpy() == pytest.approx(4.0)
+
+
 # ============================================================
 # SECURITY MODULE TESTS
 # ============================================================

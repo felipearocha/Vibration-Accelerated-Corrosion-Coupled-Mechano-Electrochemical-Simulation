@@ -245,12 +245,14 @@ def fretting_wear_rate(
     """
     Archard's wear law for fretting contact:
 
-        V_wear = K_wear * W * s * N
+        V_wear = K_wear * W * (4 * delta) * N
 
     where:
         K_wear : wear coefficient (m²/N)
         W      : normal force (N)
-        s      : slip amplitude per cycle (m)
+        delta  : slip amplitude, half of the peak-to-peak stroke (m). One
+                 cycle slides 4 * delta (Liskiewicz and Fouvry 2005,
+                 Tribology International 38, eq. 2)
         N      : number of cycles
 
     Volume loss in m³, converted to equivalent thickness loss (m)
@@ -260,7 +262,8 @@ def fretting_wear_rate(
     Total material loss = mechanical wear + corrosion + synergy term.
     Synergy term is not modeled here due to lack of calibration data.
     """
-    V_wear = mp.K_wear * vp.normal_force * vp.slip_amplitude * n_cycles  # m³
+    sliding_distance = 4.0 * vp.slip_amplitude * n_cycles  # m
+    V_wear = mp.K_wear * vp.normal_force * sliding_distance  # m³
     thickness_loss = V_wear / vp.contact_area  # m
     return thickness_loss
 

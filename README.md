@@ -84,10 +84,12 @@ Symbols: $\dot{m}$ mass loss rate [g/(cm²·s)]; $i$ current density [A/cm²]; $
 ### 5. Archard Fretting Wear
 
 ```math
-V_\mathrm{wear} = K_\mathrm{wear}\,W\,s\,N, \qquad h = \frac{V_\mathrm{wear}}{A_c}
+V_\mathrm{wear} = K_\mathrm{wear}\,W\,(4\delta)\,N, \qquad h = \frac{V_\mathrm{wear}}{A_c}
 ```
 
-Symbols: $K_\mathrm{wear}$ wear coefficient [m²/N]; $W$ normal force [N]; $s$ slip amplitude [m]; $N$ cycles; $h$ thickness loss [m].
+Symbols: $K_\mathrm{wear}$ wear coefficient [m²/N]; $W$ normal force [N]; $\delta$ slip amplitude, half of the peak-to-peak stroke [m], so one cycle slides $4\delta$ (Liskiewicz and Fouvry 2005, *Tribology International* 38, eq. 2); $N$ cycles; $h$ thickness loss [m].
+
+With the values in the code ($K_\mathrm{wear}=10^{-14}$ m²/N, $W=200$ N, $\delta=50$ µm, $A_c=10^{-4}$ m²) this is 4 nm per 1000 cycles, or 1.89 mm/yr at 15 Hz. That is larger than the electrochemical rate of the default case (0.222 mm/yr), so $\mathrm{CR}_\mathrm{total}$ is controlled by the uncited $K_\mathrm{wear}$.
 
 ### 6. Sweep Outputs
 
